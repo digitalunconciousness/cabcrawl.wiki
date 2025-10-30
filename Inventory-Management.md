@@ -47,6 +47,21 @@ Requests follow this status progression:
   - Additional notes
 - Automatic inventory creation when marking requests as "Received"
 
+#### Shipment Tracking (EasyPost API Integration)
+The system supports automatic shipment tracking through the EasyPost API:
+- **Manual refresh button** - Click "🔄 Update Tracking" to fetch latest status
+- **Real-time carrier data** - Works with USPS, UPS, FedEx, DHL, and 100+ carriers
+- **Automatic updates**:
+  - Current tracking status (in_transit, out_for_delivery, delivered, etc.)
+  - Carrier information
+  - Estimated delivery date updates
+  - Last update timestamp
+- **Complete audit trail** - All tracking updates logged with who/when
+- **Optional feature** - Works without API key; gracefully degrades
+- **Free tier** - 100 tracking requests per month for testing/small operations
+
+**Setup**: See `TRACKING_SETUP.md` for detailed configuration instructions.
+
 #### Full Audit History
 Every inventory request includes a complete audit trail showing:
 - When the request was created

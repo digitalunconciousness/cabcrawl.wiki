@@ -22,6 +22,8 @@
   - Link requests to maintenance work orders
   - Full history tracking with timestamps and user attribution
   - Vendor and tracking number management
+  - **Shipment tracking** via EasyPost API (USPS, UPS, FedEx, 100+ carriers)
+  - Automatic status updates with manual refresh button
 - **Clickable request rows** throughout the interface for easy access to detailed views
 - Recent request visibility on main inventory page
 
