@@ -11,6 +11,19 @@
 - Assign technicians and track **status** (Open, In Progress, Fixed, Deferred)
 - Timestamped **work logs** for detailed repair history
 - Upload maintenance photos and attach parts used
+- **Request parts** directly from work orders with automatic linking
+
+## 📦 Inventory Management
+- Track **parts and supplies** with stock levels
+- **Low stock alerts** with automated monitoring
+- **Inventory request system** with full audit history:
+  - Request new items or restock existing inventory
+  - Track request status (Pending → Approved → Ordered → Received)
+  - Link requests to maintenance work orders
+  - Full history tracking with timestamps and user attribution
+  - Vendor and tracking number management
+- **Clickable request rows** throughout the interface for easy access to detailed views
+- Recent request visibility on main inventory page
 
 ## 📊 Reporting
 - Generate **PDF and CSV reports**
