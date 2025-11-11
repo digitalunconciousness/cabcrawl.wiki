@@ -37,10 +37,20 @@
 - **Clickable request rows** throughout the interface for easy access to detailed views
 - Recent request visibility on main inventory page
 
-## 📊 Reporting
+## 📊 Reporting & Analytics
 - Generate **PDF and CSV reports**
 - Analyze top and bottom performers
 - Time-based performance dashboards with **Chart.js**
+- **Executive Summary Dashboard**:
+  - 30-day revenue totals with Top 5 and Bottom 3 game lists
+  - Real-time inventory status (low stock alerts, pending requests)
+  - Active maintenance orders with priority indicators
+  - Quick-access links to detailed views
+- **Monthly Performance Tracking**:
+  - Automatic Top 5/Top 10 rankings updated monthly
+  - Historical counters track game performance over time
+  - Rankings based on previous month's total revenue
+  - Smart update logic prevents duplicate counts
 
 ## 👥 User Roles
 | Role | Permissions |
