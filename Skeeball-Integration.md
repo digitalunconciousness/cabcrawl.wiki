@@ -1,30 +1,50 @@
 # Skeeball Integration
 
-Arcade Tracker includes a complete Raspberry Pi-based skeeball scoring system with automatic scoring, real-time data sync, and multi-lane support.
+Arcade Tracker includes a complete Raspberry Pi-based skeeball scoring system with automatic scoring, real-time revenue tracking, and scalable multi-lane architecture. This integration transforms manual skeeball operations into a fully automated, data-driven system.
 
 ## Overview
 
-The skeeball integration allows you to:
-- Automatically track scores from physical skeeball machines
-- Sync game data in real-time to Arcade Tracker
-- Manage multiple skeeball lanes from a single interface
-- Test and debug hardware with built-in tools
-- Simulate gameplay without physical hardware
+The skeeball integration provides:
+- **Automatic Score Tracking**: GPIO sensors detect balls and calculate scores in real-time
+- **Revenue Automation**: Coin counting and daily revenue reconciliation without manual counting
+- **Multi-Lane Scalability**: Support for unlimited lanes using Raspberry Pi Pico architecture
+- **Hardware Testing Tools**: Built-in GPIO diagnostics and sensor verification
+- **Development Simulator**: Full gameplay testing without physical hardware
+- **RESTful API**: Programmatic control and monitoring for custom integrations
+- **Database Integration**: Seamless sync with Arcade Tracker's revenue and analytics systems
 
 ## Features
 
 ### Automatic Scoring
-- **6-Hole Detection**: 10, 20, 30, 40, 50, and 100 point sensors
-- **Infrared Sensors**: Break-beam detection for accurate scoring
-- **Debounce Logic**: Prevents double-counting from sensor bounce
-- **Real-time Updates**: Instant score display and tracking
+- **7-Sensor Configuration**: Complete scoring and coin detection
+  - **Coin Input**: Single sensor for coin acceptor or start button
+  - **Ball Counter**: Detects balls entering play area
+  - **Score 10 Points**: 5 sensors (one per 10-point hole)
+  - **Score 50 Points**: 2 sensors (50-point holes)
+  - **Lane Track**: 1 sensor for ball roll-down (50 points)
+- **Infrared Break-Beam Sensors**: Reliable, accurate detection
+- **Configurable Debounce**: Prevents double-counting from sensor bounce (default 0.1s)
+- **Real-time Updates**: Instant score display and feedback
+- **Point Value Mapping**: Configurable point values per sensor type
 
 ### Game Management
-- **9-Ball Games**: Standard skeeball game format
-- **Bonus Games**: Automatic bonus game awards at threshold scores
-- **Ball Timeout**: Configurable timeout between balls
-- **Coin Integration**: Start games via coin acceptor
-- **Persistent State**: Game state survives power loss
+- **9-Ball Games**: Standard skeeball game format (configurable)
+- **Bonus Games**: Automatic bonus game awards at configurable score thresholds
+- **Ball Timeout**: Configurable timeout between balls (prevents stuck games)
+- **Coin Integration**: Start games via coin acceptor or manual trigger
+- **Persistent State**: Game state survives power loss and system restarts
+- **Game State Tracking**: Current ball, total score, bonus status, coin count
+- **Session Recording**: Complete game history with timestamps and final scores
+
+### Revenue Tracking & Reconciliation
+- **Automatic Coin Counting**: Each coin insertion logged with timestamp
+- **Per-Game Revenue**: Revenue tracked for each completed game
+- **Daily Reconciliation**: Automated sync to Arcade Tracker database at midnight
+- **Revenue Scheduler**: Background process handles daily database updates
+- **Play Records Integration**: Revenue stored in standard play_records table
+- **Multi-Lane Aggregation**: Revenue tracked independently per lane
+- **Historical Data**: Full revenue history with date-based analytics
+- **Export Support**: Revenue data included in CSV exports and PDF reports
 
 ### Multi-Lane Architecture
 - **Single Lane Mode**: Pi 4 connected directly to one machine
@@ -43,34 +63,47 @@ The skeeball integration allows you to:
 
 ## Hardware Requirements
 
-### Minimum Setup
-- Raspberry Pi (any model with GPIO)
-- MicroSD card (8GB+)
-- Power supply (appropriate for your Pi model)
-- Coin acceptor or coin switch
-- 6x infrared break-beam sensors (one per score hole)
-- Breadboard and jumper wires
-- Pull-up resistors (if not built into sensors)
+### Minimum Setup (Single Lane)
+- **Raspberry Pi**: Any model with GPIO (Pi 4 recommended for best performance)
+- **MicroSD Card**: 16GB+ recommended (8GB minimum)
+- **Power Supply**: Appropriate for Pi model
+  - Pi 4: 5V 3A USB-C recommended
+  - Pi 3: 5V 2.5A micro-USB
+- **Coin Acceptor**: Standard arcade coin mechanism OR simple pushbutton
+- **Ball Counter Sensor**: Infrared break-beam sensor for ball detection
+- **Scoring Sensors**: 7 infrared break-beam sensors
+  - 5 for 10-point holes
+  - 2 for 50-point holes  
+  - 1 for lane track (roll-down)
+- **Wiring**: Breadboard, jumper wires, pull-up resistors (if not built into sensors)
 
 ### Optional Components
-- TM1637 4-digit 7-segment display (on-machine score display)
-- Pi Pico boards (for multi-lane setups)
-- USB cables (for Pi Pico communication)
+- **TM1637 Display**: 4-digit 7-segment display for on-machine score display
+- **Raspberry Pi Pico**: For multi-lane setups (one per additional lane)
+- **USB Cables**: For Pi Pico ↔ Pi 4 communication
+- **Relay Modules**: For solenoid control (ball release) and LED power management
+- **Enclosure**: Weather-resistant case for electronics protection
 
 ## Installation
 
 ### 1. Hardware Setup
 
-**Default GPIO Pin Assignments:**
+**Default GPIO Pin Assignments (BCM Numbering):**
+
+```python
+# Input Pins (Sensors)
+Coin Input:       GPIO 2   # Coin acceptor or start button
+Ball Counter:     GPIO 3   # Ball entering play area
+Score 10 (5x):    GPIO 4, 5, 6, 7, 8  # Five 10-point holes
+Score 50 (2x):    GPIO 9, 10          # Two 50-point holes  
+Lane Track:       GPIO 11             # Roll-down (50 points)
+
+# Output Pins (Control)
+Solenoid Relay:   GPIO 10  # Ball release mechanism
+LED Power Relay:  GPIO 26  # Display/LED power control
 ```
-Coin Sensor:   GPIO 17
-10pt Hole:     GPIO 22
-20pt Hole:     GPIO 23
-30pt Hole:     GPIO 24
-40pt Hole:     GPIO 25
-50pt Hole:     GPIO 27
-100pt Hole:    GPIO 18
-```
+
+**Configuration File**: All pin assignments are defined in `config.py` and can be customized for your hardware setup.
 
 **Sensor Wiring:**
 - VCC → 3.3V or 5V (check sensor specs)

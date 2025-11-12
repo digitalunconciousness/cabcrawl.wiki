@@ -5,12 +5,14 @@
 - Manage **locations** (Floor, Warehouse, Shipped)
 - Automatic **revenue tracking** from coin counts
 - Upload and view **cabinet photos**
-- **Skeeball Integration**: Raspberry Pi-based automatic scoring system
-  - Real-time sensor-based scoring (6 holes: 10-100 points)
-  - Multi-lane support with Pi Pico architecture
-  - Web-based control panel and simulator
-  - GPIO testing and hardware diagnostics
-  - See [Skeeball Integration](Skeeball-Integration) for details
+- **Skeeball Integration**: Raspberry Pi-based automatic scoring and revenue tracking
+  - Real-time sensor-based scoring (7 sensors: coin + ball counter + 5 scoring holes)
+  - Automatic revenue reconciliation with daily database sync
+  - Multi-lane scalability with Raspberry Pi Pico architecture
+  - Web-based control panel, simulator, and statistics dashboard
+  - GPIO testing and hardware diagnostics tools
+  - RESTful API for programmatic control
+  - See [Skeeball Integration](Skeeball-Integration) for complete documentation
 
 ## 🧩 Maintenance System
 - Create and manage **work orders** for:
