@@ -52,13 +52,20 @@ The skeeball integration provides:
 - **Stats API Server**: Flask API server on Pi (port 5002) serves real-time data
 - **State Sync Process**: Background watcher (`state_sync.py`) syncs state files every second
 - **Fast Polling**: Web UI polls API every 0.5-1 seconds for near-instant updates
-- **Seamless Integration**: Works with existing `skeeball_main.py` without modification
+- **Instant Updates**: `save_state()` called on coin insert, switch trigger, and ball completion
+
+**Update Triggers:**
+- 🪙 **Coin Inserted**: New game starts, state saved immediately
+- 🎯 **Switch Triggered**: Score updates as ball hits 10pt or 50pt holes  
+- ⚾ **Ball Completed**: Final ball score added, balls remaining decremented
+- 🏁 **Game Ends**: Final score and game history recorded
 
 **Data Flow:**
 ```
-Hardware (GPIO) → skeeball_main.py → skeeball_state.json
-  → state_sync.py (watches) → realtime_state.json
-  → stats_api_server.py (HTTP) → Flask app → Web UI (500ms updates)
+Hardware (GPIO) → skeeball_main.py → skeeball_state.json (on every event)
+  → state_sync.py (watches file) → realtime_state.json (syncs every 1s)
+  → stats_api_server.py (HTTP API port 5002) → Flask app (polls every 0.5s)
+  → Web UI Control Panel (updates every 500ms)
 ```
 
 ### Multi-Lane Architecture
