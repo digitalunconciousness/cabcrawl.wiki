@@ -46,6 +46,21 @@ The skeeball integration provides:
 - **Historical Data**: Full revenue history with date-based analytics
 - **Export Support**: Revenue data included in CSV exports and PDF reports
 
+### Real-Time State Synchronization
+- **Live Game State**: Control panel displays current score, balls remaining, and active game status
+- **File-Based Architecture**: Raspberry Pi writes game state to JSON file, avoiding GPIO conflicts
+- **Stats API Server**: Flask API server on Pi (port 5002) serves real-time data
+- **State Sync Process**: Background watcher (`state_sync.py`) syncs state files every second
+- **Fast Polling**: Web UI polls API every 0.5-1 seconds for near-instant updates
+- **Seamless Integration**: Works with existing `skeeball_main.py` without modification
+
+**Data Flow:**
+```
+Hardware (GPIO) → skeeball_main.py → skeeball_state.json
+  → state_sync.py (watches) → realtime_state.json
+  → stats_api_server.py (HTTP) → Flask app → Web UI (500ms updates)
+```
+
 ### Multi-Lane Architecture
 - **Single Lane Mode**: Pi 4 connected directly to one machine
 - **Multi-Lane Mode**: Scalable to unlimited machines
@@ -56,9 +71,18 @@ The skeeball integration provides:
 
 ### Web Interface
 - **Main Hub** (`/skeeball/`): Overview and lane selection
-- **Control Panel** (`/skeeball/control`): Start/stop games, view status
+- **Control Panel** (`/skeeball/control`): Real-time game monitoring
+  - Updates every 0.5 seconds for instant feedback
+  - Live score tracking during active gameplay
+  - Ball counter showing remaining balls
+  - Game status (playing/ready/offline)
+  - Last event timestamp
 - **Simulator** (`/skeeball/simulator`): Test without hardware
-- **Statistics** (`/skeeball/stats`): Revenue and play analytics
+- **Statistics** (`/skeeball/stats`): Live revenue analytics
+  - Updates every 1 second
+  - Total coins inserted (cumulative)
+  - Total games played
+  - Real-time revenue tracking
 - **GPIO Testing** (`/skeeball/gpio-test`): Hardware diagnostics
 
 ## Hardware Requirements
