@@ -1,54 +1,52 @@
-# 🧠 System Architecture
+# System architecture
 
-## Backend
-- **Framework:** Flask  
-- **Database:** SQLite (via SQLAlchemy ORM)  
-- **Auth:** Flask-Login & Flask-WTF  
-- **Security:** CSRF protection, password hashing, account lockouts
-- **Hardware Integration:** GPIO control via gpiozero (Raspberry Pi skeeball)
-- **Serial Communication:** PySerial for multi-lane Pi Pico coordination
+## The stack
 
-## Core Models
-| Model | Purpose |
-|--------|----------|
-| `User` | User authentication and role management |
-| `Game` | Game metadata and performance tracking |
-| `PlayRecord` | Individual game play and revenue records (includes skeeball) |
-| `MaintenanceRecord` | Work order tracking and maintenance logs |
-| `WorkLog` | Timestamped technician updates |
-| `InventoryItem` | Parts and materials tracking |
-| `StockHistory` | Historical inventory changes |
-| `MaintenanceInventoryUsage` | Records parts used in maintenance |
+- **Python 3.11+ and Flask 3.1**, with SQLAlchemy 2, Flask-Login, Flask-WTF (CSRF on every form),
+  Flask-Limiter and Flask-Migrate (Alembic).
+- **PostgreSQL** in production; **SQLite** for development and tests.
+- **waitress** serves the app. In production it listens on the loopback address behind a
+  **Cloudflare tunnel**, and on the LAN for GATBOX.
+- **Pages** are server-rendered Jinja templates, with one stylesheet set and a little plain
+  JavaScript: no framework and no build step. The content security policy allows only the site's
+  own scripts.
+- **Charts** with Chart.js; **PDFs** with ReportLab; **QR codes** with segno.
+- It can be installed on a phone's home screen.
 
-## Skeeball Architecture
+## How it runs
 
-### Hardware Layer
-- **Raspberry Pi 4**: Main coordinator running Arcade Tracker + Flask app
-- **GPIO Sensors**: 7 infrared break-beam sensors per lane (coin, ball counter, 5 scoring holes)
-- **Raspberry Pi Pico** (optional): Per-lane controllers for multi-lane setups
-- **USB Serial Bridge**: Communication between Pi 4 and Pi Picos
+```
+phone / desk browser ──► Cloudflare tunnel ──► waitress ──► Flask app ──► PostgreSQL
+GATBOX ──────────────── LAN ─────────────────► /api/v1 ───┘
+systemd timer (every minute) ──► scripts/send_alerts.py ──► ntfy, Discord
+```
 
-### Software Components
-| Component | Purpose |
-|-----------|----------|
-| `config.py` | GPIO pin assignments and game parameters |
-| `game_logic.py` | Core game state machine and scoring logic |
-| `gpio_init.py` | GPIO initialization and mock GPIO support |
-| `lane_controller.py` | Individual lane controller wrapper |
-| `lane_manager.py` | Multi-lane coordinator and state management |
-| `serial_bridge.py` | Pi Pico serial communication handler |
-| `skeeball_routes.py` | Flask routes and RESTful API endpoints |
-| `revenue_scheduler.py` | Daily revenue reconciliation background process |
+On the server, the app is the `arcade-tracker.service` systemd unit and alerts are the
+`arcade-tracker-alerts.timer` unit. Those names, and the paths under `/opt/arcade-tracker`, are
+from before the rename and stay as they are. `deploy/deploy.sh` takes a database backup, pulls,
+installs requirements, runs migrations and restarts the service.
 
-### Revenue Flow
-1. **Coin Insertion** → GPIO sensor triggers lane controller
-2. **Game Play** → Scores tracked in real-time, revenue logged
-3. **Game Complete** → Final score and revenue stored in lane controller
-4. **Daily Sync** → Revenue scheduler (midnight) syncs to `play_records` table
-5. **Analytics** → Revenue included in all Arcade Tracker reports and dashboards
+## The code
 
-## Frontend
-- **Templating:** Jinja2  
-- **Charts:** Chart.js  
-- **PDF Reports:** ReportLab  
-- **Styling:** Custom CSS for clean, dashboard-like UX
+| Folder | What's in it |
+|---|---|
+| `app/models/` | The database tables |
+| `app/routes/` | One blueprint per area: machines, work orders, inventory, purchasing, counts, rails, reports, admin... |
+| `app/services/` | The work: stock changes, purchasing, counts, alerts, rotation, labels |
+| `templates/` | Pages, built from shared macros in `templates/ui.html` |
+| `static/` | CSS (design tokens, base, components), JavaScript, icons |
+| `migrations/` | Alembic migrations |
+| `scripts/` | Command-line tools: create an admin or a device, alerts, reset history, checks |
+| `contract/` | The GATBOX API contract and its checksums |
+| `deploy/` | systemd units, `deploy.sh` and the RUNBOOK |
+| `tests/` | pytest suites, including characterization tests of every page and form |
+
+Every stock change goes through one service (`app/services/stock_places.py`), so the total and the
+amount in each place always agree.
+
+## The GATBOX API
+
+`/api/v1` is how GATBOX talks to Cabcrawl: health, sending sessions and orders, the machine
+roster, and a machine's open orders. Each device signs in with its own bearer token. The contract
+is written down in `contract/v1/` and checked by tests, so a change to it is deliberate and goes
+to GATBOX's copy at the same time.
